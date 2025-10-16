@@ -1,10 +1,21 @@
-import { useState } from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-
 import { Feather } from "@expo/vector-icons";
+import { useNavigation } from "@react-navigation/native";
+import { useContext, useState } from "react";
+import {
+  FlatList,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import Product from "../../components/Product";
+import { CartContext } from "../../contexts/CartContext";
 
 export default function Home() {
+  const { cart, addItemCart } = useContext(CartContext);
+
+  const navigation = useNavigation();
   const [products, setProducts] = useState([
     {
       id: "1",
@@ -32,18 +43,37 @@ export default function Home() {
       price: 6.0,
     },
   ]);
+
+  function handleAddCart(item) {
+    addItemCart(item);
+  }
+
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.cartContent}>
         <Text style={styles.title}>Lista de produtos</Text>
 
-        <TouchableOpacity style={styles.cartButton}>
-          <View style={styles.dot}>
-            <Text style={styles.dotText}>3</Text>
-          </View>
+        <TouchableOpacity
+          style={styles.cartButton}
+          onPress={() => navigation.navigate("Cart")}
+        >
+          {cart.length > 0 && (
+            <View style={styles.dot}>
+              <Text style={styles.dotText}>{cart?.length}</Text>
+            </View>
+          )}
           <Feather name="shopping-cart" size={30} color="#000" />
         </TouchableOpacity>
       </View>
+
+      <FlatList
+        style={styles.list}
+        data={products}
+        keyExtractor={(item) => String(item.id)}
+        renderItem={({ item }) => (
+          <Product data={item} addToCart={() => handleAddCart(item)} />
+        )}
+      />
     </SafeAreaView>
   );
 }
